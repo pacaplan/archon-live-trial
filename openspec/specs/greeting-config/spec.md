@@ -1,7 +1,8 @@
 # greeting-config Specification
 
 ## Purpose
-TBD - created by archiving change add-greeting-config. Update Purpose after archive.
+
+Teams can customize the greeting word by setting a string in `greet.json` in the current directory. The CLI uses `Hello` when the file is absent.
 
 ## Requirements
 

@@ -7,6 +7,7 @@
 - Alternatives — Fall back to `Hello` for invalid configuration, or coerce a supplied non-string greeting to text.
 - Rationale — The approved definition ties the default to an absent file and defines a string contract for custom greetings. An error keeps invalid configuration visible. The targeted unit result is in `evidence/invalid-config.txt`.
 - If wrong — Users expecting a fallback for invalid or unreadable files will see the CLI exit with an error until they correct or remove the file.
+- Settled in review round 1. The reviewer chose to keep the error behavior and add tests for a missing greeting in `{}` and a file that the process cannot read. Both cases are covered in `src/config.test.ts`. Evidence is in `evidence/review-round-2-config-unit.txt`.
 
 ## DECIDE-2: Audit: accept an error for a present config without a string greeting
 
@@ -27,6 +28,7 @@
 - Alternatives — Treat the overlap as blocking, or amend the existing requirement with a modified-capability delta, which would change the approved definition.
 - Rationale — The change's purpose is explicit, so only one implementation satisfies its intent.
 - If wrong — Nothing changes in the code, but after archiving, the main specs would hold an unqualified `Hello` requirement beside the configurable one until its wording is qualified.
+- Settled in review round 1. The reviewer chose to scope the base greeting rule and its scenario to runs without `greet.json` and fill in the archived capability's purpose. The changes are in the live specs under `openspec/specs/`.
 
 ## DECIDE-4: Acceptance observation: malformed config at CLI boundary
 

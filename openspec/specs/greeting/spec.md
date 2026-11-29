@@ -8,11 +8,11 @@ The greet CLI prints a greeting for a name.
 
 ### Requirement: Greet by name
 
-The CLI SHALL print `Hello, <name>!` for the name given as its first argument.
+When `greet.json` does not exist in the current directory, the CLI SHALL print `Hello, <name>!` for the name given as its first argument.
 
 #### Scenario: Name given
 
-- **WHEN** the user runs `greet Ada`
+- **WHEN** there is no `greet.json` in the current directory and the user runs `greet Ada`
 - **THEN** the CLI prints `Hello, Ada!` and exits 0
 
 ### Requirement: Name is required
