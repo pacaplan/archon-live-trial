@@ -22,14 +22,22 @@ test('reads greeting strings and returns undefined for missing config', () => {
 });
 
 test('reports invalid config instead of using the default greeting', () => {
+  expect.assertions(5);
   const dir = mkdtempSync(join(tmpdir(), 'greet-invalid-config-'));
   try {
     const configPath = join(dir, 'greet.json');
     writeFileSync(configPath, '{');
-    expect(() => readGreeting(dir)).toThrow(SyntaxError);
+    try {
+      readGreeting(dir);
+    } catch (error) {
+      expect(error).toBeInstanceOf(SyntaxError);
+      expect((error as SyntaxError).message).toContain(configPath);
+      expect((error as SyntaxError).cause).toBeInstanceOf(SyntaxError);
+    }
 
     writeFileSync(configPath, JSON.stringify({ greeting: 42 }));
     expect(() => readGreeting(dir)).toThrow(TypeError);
+    expect(() => readGreeting(dir)).toThrow(`${configPath} must contain a string greeting`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

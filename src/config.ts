@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { resolve } from 'node:path';
 
 export function readGreeting(dir: string): string | undefined {
+  const configPath = resolve(dir, 'greet.json');
   let contents: string;
   try {
-    contents = readFileSync(join(dir, 'greet.json'), 'utf8');
+    contents = readFileSync(configPath, 'utf8');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return undefined;
@@ -12,9 +13,14 @@ export function readGreeting(dir: string): string | undefined {
     throw error;
   }
 
-  const config = JSON.parse(contents) as { greeting?: unknown } | null;
+  let config: { greeting?: unknown } | null;
+  try {
+    config = JSON.parse(contents) as typeof config;
+  } catch (error) {
+    throw new SyntaxError(`Invalid JSON in ${configPath}: ${(error as SyntaxError).message}`, { cause: error });
+  }
   if (typeof config?.greeting !== 'string') {
-    throw new TypeError('greet.json must contain a string greeting');
+    throw new TypeError(`${configPath} must contain a string greeting`);
   }
   return config.greeting;
 }
