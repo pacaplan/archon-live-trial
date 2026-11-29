@@ -31,9 +31,14 @@ test('uses the default when valid JSON supplies no string greeting', () => {
   }
 });
 
-test('propagates malformed JSON', () => {
+test('reports the path and original syntax error for malformed JSON', () => {
   writeFileSync(file, '{');
-  expect(() => readGreeting(dir)).toThrow(SyntaxError);
+  const read = () => readGreeting(dir);
+  expect(read).toThrow(SyntaxError);
+  expect(read).toThrow(expect.objectContaining({
+    message: expect.stringContaining(file),
+    cause: expect.any(SyntaxError),
+  }));
 });
 
 test('propagates read errors other than a missing file', () => {
