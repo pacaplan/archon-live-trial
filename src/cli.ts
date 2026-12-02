@@ -1,9 +1,10 @@
 #!/usr/bin/env bun
 import { greet } from './greet.ts';
+import { usageMessage } from './usage.ts';
 
 const name = process.argv[2];
 if (!name) {
-  console.error('usage: greet <name>');
+  console.error(usageMessage());
   process.exit(1);
 }
 console.log(greet(name));
