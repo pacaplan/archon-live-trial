@@ -8,4 +8,12 @@ if (!name) {
   console.error(usageMessage());
   process.exit(1);
 }
-console.log(greet(name, readGreeting(process.cwd())));
+let greeting: string | undefined;
+try {
+  greeting = readGreeting(process.cwd());
+} catch (error) {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(message.replaceAll('\r', '\\r').replaceAll('\n', '\\n'));
+  process.exit(1);
+}
+console.log(greet(name, greeting));

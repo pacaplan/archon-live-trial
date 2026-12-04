@@ -18,6 +18,8 @@
 - Rationale — This confines the fallback to the condition named in the design and avoids silently ignoring a config that exists. See `evidence/approved-greeting-requirements.log`.
 - What breaks if wrong — Existing invalid config could exit with an error where someone expects a default, or a configuration error could be hidden if fallback were too broad.
 
+- Settled in review round 1 — Keep exit 1 for unusable config. Print one error message on stderr without a stack trace and cover it in a CLI integration test.
+
 ## DECIDE-3: Audit add-greeting-config — unusable config behavior and its coverage
 
 - Step — Audit of the implementor's work (inspection only).
@@ -38,6 +40,8 @@
 - Rationale — The proposal explicitly says the configured greeting replaces "Hello", so the intended behavior is unambiguous. Editing the approved definition is outside this audit.
 - What breaks if wrong — After archiving, the main specs would state "Hello" unconditionally alongside the configurable greeting, which could mislead later work.
 
+- Settled in review round 1 — Qualify the existing greeting requirement so Hello applies when the file is absent, and document the greeting-config capability’s purpose.
+
 ## DECIDE-5: Acceptance round 1 — invalid greeting CLI diagnostic
 
 - Step — Explore invalid configuration through the actual CLI.
@@ -47,3 +51,13 @@
 - Alternatives — Continue to fail with a path-specific diagnostic and runtime stack trace, or define a more user-oriented error/fallback contract.
 - Rationale — Actual CLI output at `acceptance-commands/round-1/error-invalid.txt` confirms exit 1, a diagnostic naming the file, and a stack trace. No approved requirement makes either presentation correct.
 - What breaks if wrong — Callers may depend on a fallback or stable concise diagnostic, while scripts currently receive exit 1 and runtime-formatted output.
+
+## DECIDE-6: Review round 2 — one-line diagnostic at the CLI boundary
+
+- Question — Where should config errors become single-line diagnostics, and how should line breaks within an error message be handled?
+- Requirement — The reviewer selected a single error line and exit 1 for unusable config. The existing usage handling precedes config loading.
+- Decision — Render errors from config loading at the CLI boundary, preserving the file path and message. Escape embedded carriage returns and newlines as literal sequences. Retain error causes for callers of the config reader.
+- Alternatives — Flatten messages in the reader or print error text verbatim.
+- Rationale — The output requirement applies to the command. A line break in a working-directory name can otherwise split the diagnostic across stderr lines.
+- What breaks if wrong — A CLI caller expecting the path as literal multiline text receives an escaped path. A caller of the reader still receives the original error.
+- Evidence — `evidence/round-2-CHECK-4.log` and `evidence/round-2-config-unit.log`.

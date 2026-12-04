@@ -1,7 +1,8 @@
 # greeting-config Specification
 
 ## Purpose
-TBD - created by archiving change add-greeting-config. Update Purpose after archive.
+
+The greet CLI lets users set the greeting for the current directory in `greet.json`. Without that file, the CLI uses `Hello`.
 
 ## Requirements
 

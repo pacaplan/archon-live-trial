@@ -13,9 +13,16 @@ Specifications remain the source of unit-test requirements. This plan records on
 - Assertions: standard output and the exit code match the spec
 - Execution: `bun test`
 
+### INT-002: The CLI reports unusable greeting config on one line
+
+- Covers the review-round decision to preserve the failure exit code and show a single diagnostic.
+- Set up a temporary working directory with malformed JSON or a non-string `greeting` in `greet.json`.
+- Run `bun <repo>/src/cli.ts Ada` and assert exit 1, empty stdout, and exactly one stderr line naming the config file and describing the error.
+- Execution: `bun test`
+
 ## End-to-End Tests
 
-None. INT-001 already runs the CLI itself.
+None. The integration tests run the CLI itself.
 
 ## Acceptance Testing Envelope
 
@@ -36,3 +43,4 @@ None.
 | --- | --- | --- | --- |
 | Greeting comes from greet.json | INT-001 | — | — |
 | Default greeting without the file | INT-001 | — | — |
+| One-line diagnostic for unusable greeting config | INT-002 | — | — |
