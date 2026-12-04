@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const cliPath = join(import.meta.dir, 'cli.ts');
 
-for (const { name, contents, stdout, error, exitCode } of [
+for (const { name, contents, configIsDirectory, stdout, error, exitCode } of [
   {
     name: 'INT-001 uses the configured greeting',
     contents: '{"greeting":"Hi"}',
@@ -31,17 +31,33 @@ for (const { name, contents, stdout, error, exitCode } of [
     error: 'must contain a string greeting',
     exitCode: 1,
   },
+  {
+    name: 'INT-002 names an unreadable config on one line',
+    configIsDirectory: true,
+    stdout: '',
+    error: 'could not be read:',
+    exitCode: 1,
+  },
 ]) {
   test(name, () => {
     const cwd = mkdtempSync(join(realpathSync(tmpdir()), 'greet-cli-'));
     const configPath = join(cwd, 'greet.json');
     try {
-      if (contents !== undefined) {
+      if (configIsDirectory) {
+        mkdirSync(configPath);
+      } else if (contents !== undefined) {
         writeFileSync(configPath, contents);
       }
       const result = Bun.spawnSync([process.execPath, cliPath, 'Ada'], { cwd });
       expect(result.stdout.toString()).toBe(stdout);
-      expect(result.stderr.toString()).toBe(error ? `${configPath} ${error}\n` : '');
+      const stderr = result.stderr.toString();
+      if (configIsDirectory) {
+        const [line, ...rest] = stderr.split('\n');
+        expect(line.startsWith(`${configPath} ${error} `)).toBe(true);
+        expect(rest).toEqual(['']);
+      } else {
+        expect(stderr).toBe(error ? `${configPath} ${error}\n` : '');
+      }
       expect(result.exitCode).toBe(exitCode);
     } finally {
       rmSync(cwd, { recursive: true, force: true });
