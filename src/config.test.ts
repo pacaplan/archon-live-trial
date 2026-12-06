@@ -10,19 +10,23 @@ afterEach(() => {
   mock.restore();
 });
 
-test('reports the config path when JSON is malformed', () => {
+test('reports the config path and parser diagnostic when JSON is malformed', () => {
   spyOn(fs, 'readFileSync').mockReturnValue('{');
 
   expect(() => readGreeting(dir)).toThrow(`Invalid JSON in ${path}`);
+  expect(() => readGreeting(dir)).toThrow(/^Invalid JSON in .+greet\.json: \S/);
 });
 
-test('reports the config path when the file is unreadable', () => {
-  const cause = Object.assign(new Error('permission denied'), { code: 'EACCES' });
+test.each([
+  ['EACCES', 'permission denied'],
+  ['EISDIR', 'is a directory'],
+])('reports the config path and read failure %s', (code, message) => {
+  const cause = Object.assign(new Error(message), { code });
   spyOn(fs, 'readFileSync').mockImplementation(() => {
     throw cause;
   });
 
-  expect(() => readGreeting(dir)).toThrow(`Cannot read ${path}`);
+  expect(() => readGreeting(dir)).toThrow(`Cannot read ${path}: ${message}`);
 });
 
 test.each(['{}', '{"greeting":12}'])('reports the config path for invalid greeting data %s', (contents) => {
