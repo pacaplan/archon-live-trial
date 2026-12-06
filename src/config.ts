@@ -2,19 +2,25 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export function readGreeting(dir: string): string | undefined {
+  const path = join(dir, 'greet.json');
   let contents: string;
   try {
-    contents = readFileSync(join(dir, 'greet.json'), 'utf8');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+    contents = readFileSync(path, 'utf8');
+  } catch (cause) {
+    if ((cause as NodeJS.ErrnoException).code === 'ENOENT') {
       return undefined;
     }
-    throw error;
+    throw new Error(`Cannot read ${path}`, { cause });
   }
 
-  const config = JSON.parse(contents) as { greeting?: unknown } | null;
+  let config: { greeting?: unknown } | null;
+  try {
+    config = JSON.parse(contents);
+  } catch (cause) {
+    throw new Error(`Invalid JSON in ${path}`, { cause });
+  }
   if (typeof config?.greeting !== 'string') {
-    throw new TypeError('greet.json must contain a string greeting');
+    throw new TypeError(`Expected a string greeting in ${path}`);
   }
   return config.greeting;
 }
