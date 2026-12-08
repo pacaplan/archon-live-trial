@@ -21,15 +21,25 @@ function isAbsent(path: string): boolean {
   }
 }
 
+function readOptionalConfig(path: string): Buffer | undefined {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return readRegularFile(path);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        if (isAbsent(path)) return undefined;
+        // The entry may have appeared since open failed.
+        if (attempt === 0) continue;
+      }
+      throw new Error(`Cannot read ${path}`, { cause: error });
+    }
+  }
+}
+
 export function readGreeting(dir: string): string | undefined {
   const configPath = join(dir, 'greet.json');
-  let bytes: Buffer;
-  try {
-    bytes = readRegularFile(configPath);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT' && isAbsent(configPath)) return undefined;
-    throw new Error(`Cannot read ${configPath}`, { cause: error });
-  }
+  const bytes = readOptionalConfig(configPath);
+  if (bytes === undefined) return undefined;
 
   let contents: string;
   try {
