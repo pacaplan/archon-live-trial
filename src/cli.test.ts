@@ -23,3 +23,8 @@ test('INT-001 custom greeting from greet.json', () => {
 test('INT-001 default greeting without greet.json', () => {
   expect(run()).toEqual({ out: 'Hello, Ada!\n', code: 0 });
 });
+
+test('non-string greeting in greet.json falls back to Hello', () => {
+  writeFileSync(join(dir, 'greet.json'), '{"greeting": 5}');
+  expect(run()).toEqual({ out: 'Hello, Ada!\n', code: 0 });
+});
