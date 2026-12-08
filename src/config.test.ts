@@ -23,3 +23,13 @@ test('returns undefined when greeting is not a string', () => {
   writeFileSync(join(dir, 'greet.json'), '{"greeting": 5}');
   expect(readGreeting(dir)).toBeUndefined();
 });
+
+test('throws an error naming the file for malformed JSON', () => {
+  writeFileSync(join(dir, 'greet.json'), '{"greeting": "Hi",}');
+  expect(() => readGreeting(dir)).toThrow(join(dir, 'greet.json'));
+});
+
+test('returns undefined when greet.json is null', () => {
+  writeFileSync(join(dir, 'greet.json'), 'null');
+  expect(readGreeting(dir)).toBeUndefined();
+});

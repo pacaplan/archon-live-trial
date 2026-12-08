@@ -28,3 +28,10 @@ test('non-string greeting in greet.json falls back to Hello', () => {
   writeFileSync(join(dir, 'greet.json'), '{"greeting": 5}');
   expect(run()).toEqual({ out: 'Hello, Ada!\n', code: 0 });
 });
+
+test('malformed greet.json prints an error naming the file and exits 1', () => {
+  writeFileSync(join(dir, 'greet.json'), '{bad');
+  const p = Bun.spawnSync(['bun', cli, 'Ada'], { cwd: dir });
+  expect(p.exitCode).toBe(1);
+  expect(p.stderr.toString()).toContain('greet.json');
+});
