@@ -34,3 +34,12 @@ test('INT-001 default greeting without greet.json', () => {
 test('CLI without a name prints usage to stderr and exits 1', () => {
   expect(run(tmp())).toMatchObject({ out: '', err: 'usage: greet <name>\n', code: 1 });
 });
+
+test('CLI reports invalid greet.json on stderr and exits 1', () => {
+  const d = tmp();
+  writeFileSync(join(d, 'greet.json'), '{');
+  const r = run(d, 'Ada');
+  expect(r.out).toBe('');
+  expect(r.err).toContain('greet.json');
+  expect(r.code).toBe(1);
+});
