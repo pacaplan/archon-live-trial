@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readGreeting } from './config.ts';
@@ -32,4 +32,9 @@ test('throws an error naming the file for malformed JSON', () => {
 test('returns undefined when greet.json is null', () => {
   writeFileSync(join(dir, 'greet.json'), 'null');
   expect(readGreeting(dir)).toBeUndefined();
+});
+
+test('throws an error naming the file for a dangling greet.json symlink', () => {
+  symlinkSync(join(dir, 'missing.json'), join(dir, 'greet.json'));
+  expect(() => readGreeting(dir)).toThrow(join(dir, 'greet.json'));
 });
