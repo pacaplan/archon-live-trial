@@ -1,0 +1,9 @@
+| ID | Behavior | Spec reference | How to verify |
+|---|---|---|---|
+| CHECK-1 | With `greet.json` containing `{"greeting": "Hi"}`, `greet Ada` prints `Hi, Ada!` and exits 0 | specs/greeting-config/spec.md, "Greeting comes from greet.json" / "Custom greeting"; test-plan.md INT-001 | INT-001 via `bun test`: run the CLI in a temp directory with `greet.json`, assert stdout and exit code |
+| CHECK-2 | With no `greet.json`, `greet Ada` prints `Hello, Ada!` and exits 0 | specs/greeting-config/spec.md, "Default greeting without the file" / "No config file"; test-plan.md INT-001 | INT-001 via `bun test`: run the CLI in a temp directory without `greet.json`, assert stdout and exit code |
+| CHECK-3 | `greet(name, greeting = 'Hello')` returns `<greeting>, <name>!`, defaulting to "Hello" | design.md, Approach; proposal.md, Technical Approach | Unit test of `greet` in `src/greet.ts` with and without the second argument |
+| CHECK-4 | `readGreeting(dir)` returns the string `greeting` field of `<dir>/greet.json`, or `undefined` when the file does not exist | design.md, Approach; specs/greeting-config/spec.md | Unit test of `src/config.ts` using temporary directories with and without `greet.json` |
+| CHECK-5 | The CLI calls `readGreeting(process.cwd())` and passes the result to `greet`; the file is read synchronously with `node:fs` | design.md, Approach and Decisions; proposal.md, Technical Approach | Inspect `src/cli.ts` and `src/config.ts` |
+| CHECK-6 | Only the `greeting` field is read, and no flag or environment variable selects another config file | proposal.md, Out of Scope | Inspect `src/cli.ts` and `src/config.ts` for other fields, flags, or environment variables |
+| CHECK-7 | Existing greeting behavior keeps working: `Hello, <name>!` when no config is given | proposal.md, What Changes | Existing `greet` and CLI tests pass when run with `bun test` on the touched test files |
