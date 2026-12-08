@@ -8,4 +8,9 @@ if (!name) {
   console.error(usageMessage());
   process.exit(1);
 }
-console.log(greet(name, readGreeting(process.cwd())));
+try {
+  console.log(greet(name, readGreeting(process.cwd())));
+} catch (e) {
+  console.error((e as Error).message);
+  process.exit(1);
+}
