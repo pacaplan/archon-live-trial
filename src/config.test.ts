@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readGreeting } from './config.ts';
@@ -22,6 +22,8 @@ test('reads a configured string verbatim', () => {
   expect(readGreeting(dir)).toBe('Hi');
   writeFileSync(configPath, '{"greeting":""}');
   expect(readGreeting(dir)).toBe('');
+  writeFileSync(configPath, '{"greeting":"Olá 👋"}');
+  expect(readGreeting(dir)).toBe('Olá 👋');
 });
 
 test('returns undefined when the config file is absent', () => {
@@ -44,4 +46,27 @@ test.each(['null', '[]', '{}', '{"greeting":1}'])(
 test('reports a non-missing read failure with the config path', () => {
   mkdirSync(configPath);
   expect(() => readGreeting(dir)).toThrow(`Cannot read ${configPath}`);
+});
+
+test('rejects a config pipe with no writer', () => {
+  expect(Bun.spawnSync(['mkfifo', configPath]).exitCode).toBe(0);
+  expect(() => readGreeting(dir)).toThrow(`Cannot read ${configPath}`);
+});
+
+test('reads a symlink to a regular config file', () => {
+  const target = join(dir, 'shared.json');
+  writeFileSync(target, '{"greeting":"Hi"}');
+  symlinkSync(target, configPath);
+  expect(readGreeting(dir)).toBe('Hi');
+});
+
+test('reports a dangling config symlink as a read failure', () => {
+  symlinkSync(join(dir, 'missing.json'), configPath);
+  expect(() => readGreeting(dir)).toThrow(`Cannot read ${configPath}`);
+});
+
+test('rejects invalid UTF-8 inside a JSON string', () => {
+  const bytes = Buffer.concat([Buffer.from('{"greeting":"'), Buffer.from([0xe9]), Buffer.from('"}')]);
+  writeFileSync(configPath, bytes);
+  expect(() => readGreeting(dir)).toThrow(`Invalid UTF-8 in ${configPath}`);
 });

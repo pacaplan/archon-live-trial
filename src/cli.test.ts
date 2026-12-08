@@ -62,8 +62,16 @@ test.each([
   }
 
   const result = runCli('Ada');
+  const stderr = result.stderr.toString();
+  const message = `${diagnostic} ${configPath}`;
 
   expect(result.stdout.toString()).toBe('');
-  expect(result.stderr.toString()).toBe(`${diagnostic} ${configPath}\n`);
+  if (contents === '{') {
+    expect(stderr.startsWith(message + ' (')).toBe(true);
+    expect(stderr).toMatch(/\(.+\)\n$/);
+  } else {
+    const detail = contents === null ? ' (Expected a regular file)' : '';
+    expect(stderr).toBe(message + detail + '\n');
+  }
   expect(result.exitCode).toBe(1);
 });
