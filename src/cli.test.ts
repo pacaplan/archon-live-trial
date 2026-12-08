@@ -43,3 +43,12 @@ test('CLI reports invalid greet.json on stderr and exits 1', () => {
   expect(r.err).toContain('greet.json');
   expect(r.code).toBe(1);
 });
+
+test('CLI rejects a top-level array greet.json with exit 1', () => {
+  const d = tmp();
+  writeFileSync(join(d, 'greet.json'), '["Hi"]');
+  const r = run(d, 'Ada');
+  expect(r.out).toBe('');
+  expect(r.err).toContain('must contain a JSON object');
+  expect(r.code).toBe(1);
+});

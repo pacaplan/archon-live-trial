@@ -42,3 +42,9 @@ test('throws for a non-object top level', () => {
   writeFileSync(join(d, 'greet.json'), 'null');
   expect(() => readGreeting(d)).toThrow('must contain a JSON object');
 });
+
+test('throws for a top-level array', () => {
+  const d = tmp();
+  writeFileSync(join(d, 'greet.json'), '["Hi"]');
+  expect(() => readGreeting(d)).toThrow('must contain a JSON object');
+});

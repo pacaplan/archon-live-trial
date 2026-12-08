@@ -10,7 +10,7 @@ export function readGreeting(dir: string): string | undefined {
   } catch (e) {
     throw new Error(`Invalid ${file}: ${(e as Error).message}`, { cause: e });
   }
-  if (typeof config !== 'object' || config === null) {
+  if (typeof config !== 'object' || config === null || Array.isArray(config)) {
     throw new Error(`Invalid ${file}: must contain a JSON object`);
   }
   const { greeting } = config as { greeting?: unknown };
