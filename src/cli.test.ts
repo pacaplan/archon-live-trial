@@ -1,22 +1,36 @@
-import { expect, test } from 'bun:test';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { afterEach, expect, test } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const cli = join(import.meta.dir, 'cli.ts');
+const dirs: string[] = [];
 
-function run(dir: string) {
-  const p = Bun.spawnSync(['bun', cli, 'Ada'], { cwd: dir });
-  return { out: p.stdout.toString(), code: p.exitCode };
+function tmp() {
+  const d = mkdtempSync(join(tmpdir(), 'greet-'));
+  dirs.push(d);
+  return d;
+}
+
+afterEach(() => {
+  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+});
+
+function run(dir: string, ...args: string[]) {
+  const p = Bun.spawnSync(['bun', cli, ...args], { cwd: dir });
+  return { out: p.stdout.toString(), err: p.stderr.toString(), code: p.exitCode };
 }
 
 test('INT-001 custom greeting from greet.json', () => {
-  const d = mkdtempSync(join(tmpdir(), 'greet-'));
+  const d = tmp();
   writeFileSync(join(d, 'greet.json'), '{"greeting":"Hi"}');
-  expect(run(d)).toEqual({ out: 'Hi, Ada!\n', code: 0 });
+  expect(run(d, 'Ada')).toMatchObject({ out: 'Hi, Ada!\n', code: 0 });
 });
 
 test('INT-001 default greeting without greet.json', () => {
-  const d = mkdtempSync(join(tmpdir(), 'greet-'));
-  expect(run(d)).toEqual({ out: 'Hello, Ada!\n', code: 0 });
+  expect(run(tmp(), 'Ada')).toMatchObject({ out: 'Hello, Ada!\n', code: 0 });
+});
+
+test('CLI without a name prints usage to stderr and exits 1', () => {
+  expect(run(tmp())).toMatchObject({ out: '', err: 'usage: greet <name>\n', code: 1 });
 });
