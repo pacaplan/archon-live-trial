@@ -23,12 +23,24 @@ test('returns undefined when greet.json is absent', () => {
   expect(readGreeting(dir)).toBeUndefined();
 });
 
+test('reports the config path and preserves the cause for malformed JSON', () => {
+  const path = join(dir, 'greet.json');
+  writeFileSync(path, '{');
+  expect.assertions(3);
+  try {
+    readGreeting(dir);
+  } catch (error) {
+    expect(error).toBeInstanceOf(SyntaxError);
+    expect((error as SyntaxError).message).toContain(`${path} is not valid JSON`);
+    expect((error as SyntaxError).cause).toBeInstanceOf(SyntaxError);
+  }
+});
+
 test.each([
-  ['malformed JSON', '{', SyntaxError],
-  ['a missing greeting', '{}', TypeError],
-  ['a non-string greeting', '{"greeting":42}', TypeError],
-  ['a null config', 'null', TypeError],
-] as const)('rejects %s', (_name, config, errorType) => {
+  ['a missing greeting', '{}'],
+  ['a non-string greeting', '{"greeting":42}'],
+  ['a null config', 'null'],
+])('rejects %s', (_name, config) => {
   writeFileSync(join(dir, 'greet.json'), config);
-  expect(() => readGreeting(dir)).toThrow(errorType);
+  expect(() => readGreeting(dir)).toThrow(TypeError);
 });
