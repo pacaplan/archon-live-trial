@@ -1,0 +1,4 @@
+| ID | Behavior | Spec reference | How to verify |
+|---|---|---|---|
+| CHECK-1 | The CLI uses the string `greeting` from `greet.json` in its working directory, prints `Hi, Ada!` for `{"greeting": "Hi"}`, and exits 0. | `specs/greeting-config/spec.md`, “Greeting comes from greet.json” / “Custom greeting” | `INT-001` (`test-plan.md`). The integration test runs `bun <repo>/src/cli.ts Ada` with a temporary working directory containing that file and asserts stdout and exit code. |
+| CHECK-2 | With no `greet.json` in its working directory, the CLI prints `Hello, Ada!` and exits 0. | `specs/greeting-config/spec.md`, “Default greeting without the file” / “No config file” | `INT-001` (`test-plan.md`). The integration test runs `bun <repo>/src/cli.ts Ada` with a temporary working directory without the file and asserts stdout and exit code. |
