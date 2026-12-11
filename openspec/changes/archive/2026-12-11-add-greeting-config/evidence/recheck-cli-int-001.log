@@ -1,0 +1,16 @@
+4a073ce703aa5a4809cd7f4c21055bcd9bed4744
+bun test v1.4.5 (a7733435c)
+
+src/cli.test.ts:
+(pass) INT-001 uses the configured greeting from its working directory [12.61ms]
+(pass) INT-001 uses the default greeting without a config file [8.20ms]
+(pass) INT-001 fails on malformed config JSON [8.22ms]
+(pass) INT-001 fails when the config greeting is missing [7.73ms]
+(pass) INT-001 fails when the config greeting is not a string [7.48ms]
+(pass) INT-001 fails when the config is null [7.38ms]
+(pass) INT-001 fails when the config path is a directory [7.56ms]
+
+ 7 pass
+ 0 fail
+ 19 expect() calls
+Ran 7 tests across 1 file. [64.00ms]

@@ -1,0 +1,15 @@
+4a073ce703aa5a4809cd7f4c21055bcd9bed4744
+bun test v1.4.5 (a7733435c)
+
+src/config.test.ts:
+(pass) returns the configured greeting [0.72ms]
+(pass) returns undefined when greet.json is absent [0.16ms]
+(pass) reports the config path and preserves the cause for malformed JSON [0.41ms]
+(pass) rejects a missing greeting [0.50ms]
+(pass) rejects a non-string greeting [0.21ms]
+(pass) rejects a null config [0.20ms]
+
+ 6 pass
+ 0 fail
+ 8 expect() calls
+Ran 6 tests across 1 file. [6.00ms]
