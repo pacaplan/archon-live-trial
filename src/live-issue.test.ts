@@ -29,6 +29,7 @@ if (process.env.RUN_LIVE_ISSUE_TEST === '1') {
     console.log(`cli exit=${opened.status} stdout=${JSON.stringify(opened.stdout)} stderr=${JSON.stringify(opened.stderr)}`);
     const number = opened.stdout.match(/^Opened issue #(\d+)\.$/m)?.[1];
     let failure: unknown;
+    let unconfirmed: string | undefined;
     try {
       expect(opened.status).toBe(0);
       expect(number).toBeDefined();
@@ -41,15 +42,24 @@ if (process.env.RUN_LIVE_ISSUE_TEST === '1') {
     } finally {
       // Close the issue the CLI reported, and (only with a trusted baseline) any new issue this run opened without a reported number.
       const toClose = new Set<string>(number ? [number] : []);
-      if (before) {
-        for (const i of openIssues() ?? []) {
+      const after = before ? openIssues() : null;
+      if (before && after) {
+        for (const i of after) {
           if (!before.has(i.number) && i.title === TITLE) toClose.add(String(i.number));
         }
+      }
+      // No reported number and no trusted before/after listing: an issue may have been opened and cannot be found.
+      if (!number && !(before && after)) {
+        unconfirmed = `An issue may still be open on ${REPO}: its number was not reported and the issue listing failed. Close any open "${TITLE}" issue by hand.`;
+        console.error(unconfirmed);
       }
       const failed = [...toClose].filter((n) => close(n) !== 0);
       // A failed close must not hide the test's own failure.
       if (failure === undefined) expect(failed).toEqual([]);
     }
-    if (failure !== undefined) throw failure;
+    if (failure !== undefined) {
+      if (unconfirmed) (failure instanceof Error ? failure : new Error(String(failure))).message += `\n${unconfirmed}`;
+      throw failure;
+    }
   });
 }

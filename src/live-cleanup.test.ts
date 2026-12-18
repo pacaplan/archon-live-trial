@@ -9,7 +9,7 @@ const dirs: string[] = [];
 afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 // `listBefore` / `listAfter` are the `gh issue list` outputs before and after `issue create` (null = the listing fails).
-const runLiveTest = (opts: { listBefore: string | null; listAfter: string; closeFails?: string }) => {
+const runLiveTest = (opts: { listBefore: string | null; listAfter: string | null; closeFails?: string }) => {
   const dir = mkdtempSync(join(tmpdir(), 'live-cleanup-'));
   dirs.push(dir);
   const calls = join(dir, 'calls');
@@ -58,4 +58,20 @@ test('a failed close does not stop the remaining issues from being closed or hid
   // The test's own failure (exit status check) is reported, not the cleanup failure.
   expect(r.output).toContain('expect(received).toBe(expected)');
   expect(r.output).not.toContain('expect(received).toEqual(expected)');
+});
+
+test('says an issue may still be open when no number is reported and the post-run listing fails (ACCEPT-2)', () => {
+  const r = runLiveTest({ listBefore: '[]', listAfter: null });
+  expect(r.status).not.toBe(0);
+  expect(r.output).toContain('An issue may still be open');
+});
+
+test('says an issue may still be open when no number is reported and the baseline listing failed', () => {
+  const r = runLiveTest({ listBefore: null, listAfter: '[]' });
+  expect(r.output).toContain('An issue may still be open');
+});
+
+test('does not raise the may-be-open warning when the cleanup could confirm the issue', () => {
+  const r = runLiveTest({ listBefore: '[]', listAfter: `[${issue(77)}]` });
+  expect(r.output).not.toContain('An issue may still be open');
 });
