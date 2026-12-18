@@ -13,11 +13,12 @@ const runLiveTest = (opts: { listBefore: string | null; listAfter: string | null
   const dir = mkdtempSync(join(tmpdir(), 'live-cleanup-'));
   dirs.push(dir);
   const calls = join(dir, 'calls');
-  const list = (out: string | null) => (out === null ? 'exit 1' : `echo '${out}'`);
+  // `__TITLE__` in a listing stands for the title this run's `issue create` was given.
+  const list = (out: string | null) => (out === null ? 'exit 1' : `printf '%s\\n' '${out}' | sed "s/__TITLE__/$(cat "${dir}/title" 2>/dev/null)/g"`);
   writeFileSync(join(dir, 'gh'), `#!/bin/sh
 echo "$1 $2 $3" >> "${calls}"
 case "$2" in
-  create) touch "${dir}/opened"; echo created;;
+  create) touch "${dir}/opened"; while [ $# -gt 0 ]; do [ "$1" = --title ] && printf %s "$2" > "${dir}/title"; shift; done; echo created;;
   list) if [ -f "${dir}/opened" ]; then ${list(opts.listAfter)}; else ${list(opts.listBefore)}; fi;;
   close) [ "$3" = "${opts.closeFails ?? ''}" ] && exit 1;;
 esac
@@ -31,7 +32,8 @@ exit 0
   return { status: r.status, output: r.stdout + r.stderr, calls: existsSync(calls) ? readFileSync(calls, 'utf8') : '' };
 };
 
-const issue = (n: number) => `{"number":${n},"title":"Greeting issue for Ada"}`;
+const issue = (n: number) => `{"number":${n},"title":"__TITLE__"}`;
+const other = (n: number) => `{"number":${n},"title":"Greeting issue for Ada"}`; // another caller's issue
 
 test('closes an issue opened without a readable number', () => {
   const r = runLiveTest({ listBefore: '[]', listAfter: `[${issue(77)}]` });
@@ -45,7 +47,7 @@ test('does not close pre-existing or unknown issues when the baseline listing fa
 });
 
 test('does not close an issue that was already open before the run', () => {
-  const r = runLiveTest({ listBefore: `[${issue(55)}]`, listAfter: `[${issue(55)}, ${issue(77)}]` });
+  const r = runLiveTest({ listBefore: `[${other(55)}]`, listAfter: `[${other(55)}, ${issue(77)}]` });
   expect(r.calls).toContain('issue close 77');
   expect(r.calls).not.toContain('issue close 55');
 });
@@ -74,4 +76,16 @@ test('says an issue may still be open when no number is reported and the baselin
 test('does not raise the may-be-open warning when the cleanup could confirm the issue', () => {
   const r = runLiveTest({ listBefore: '[]', listAfter: `[${issue(77)}]` });
   expect(r.output).not.toContain('An issue may still be open');
+});
+
+test('does not close another caller\'s issue with a similar title that appears during the run', () => {
+  const r = runLiveTest({ listBefore: '[]', listAfter: `[${other(66)}, ${issue(77)}]` });
+  expect(r.calls).toContain('issue close 77');
+  expect(r.calls).not.toContain('issue close 66');
+});
+
+test('warns that cleanup is unresolved when both listings succeed but none matches this run', () => {
+  const r = runLiveTest({ listBefore: '[]', listAfter: `[${other(66)}]` });
+  expect(r.calls).not.toContain('issue close');
+  expect(r.output).toContain('An issue may still be open');
 });

@@ -135,3 +135,15 @@
 - Alternatives: (a) add the may-still-be-open message to the failure whenever any close fails, as the round-2 fix does for the no-number case; (b) keep the close-failure silent when the body failed, and rely on the log line and the post-acceptance open-issue check; (c) assert the close failure even when the body failed, which would replace the body's own failure (rejected by the review-fix, which wanted the body's failure shown).
 - Rationale: (b) leaves an open issue with only a log line. (a) keeps the body's failure visible and adds the signal, and is a small change in the same place. Choosing between them is a test-design call, so it is left to the human.
 - What breaks if wrong: with (b), an open greeting issue can remain on the shared repo with no message from the test. With (a), a false "may still be open" message appears when a close fails on an issue that is in fact closed. Acceptance does not decide this.
+
+## fix-pr: live test cleanup restricted to this run's issue (PR comment on `src/live-issue.test.ts` line 48, coderabbitai)
+
+- Step: fix-pr.
+- Question: how to stop the live test's fallback sweep from closing another caller's issue titled `Greeting issue for Ada`?
+- Requirement: test-plan.md, "Acceptance limits": one issue opened and closed, no other changes.
+- Decision: fixed without touching the CLI or its approved title/body. The live test passes a per-run unique name (`Ada <8 hex chars>`) to `--issue`, asserts the title equals `Greeting issue for <that name>`, and the fallback sweep matches that exact title only. It also now warns that an issue may still be open when no number was reported and nothing matching was found, and when a close fails. Tests: `src/live-cleanup.test.ts`, 23 pass overall (`evidence/fix-pr-tests.log`). The comment's "per-run ownership marker" is met by the unique name in the title; adding a marker to the issue body would change the approved CLI behavior.
+- Alternatives: add a marker to the body in `issueCreateArgs`.
+- Rationale: stays within approved CLI behavior.
+- If wrong: the live test still expects the title to contain `Ada`; a real `gh` that mangles names with a space would fail the live test.
+- Live re-verification: both live runs are used (`live-runs.md`), so CHECK-6 and CHECK-7 stay `not verified` after this test change. A human decides whether to allow another live run.
+- Not acted on: the top-level comment asking for a follow-up rename of `issueCreateArgs` to `createIssueArgs` is informational and outside the approved scope.
