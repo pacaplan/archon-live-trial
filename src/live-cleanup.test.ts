@@ -9,7 +9,7 @@ const dirs: string[] = [];
 afterEach(() => dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 // `listBefore` / `listAfter` are the `gh issue list` outputs before and after `issue create` (null = the listing fails).
-const runLiveTest = (opts: { listBefore: string | null; listAfter: string | null; closeFails?: string }) => {
+const runLiveTest = (opts: { listBefore: string | null; listAfter: string | null; closeFails?: string; failListOnce?: 'before' | 'after' }) => {
   const dir = mkdtempSync(join(tmpdir(), 'live-cleanup-'));
   dirs.push(dir);
   const calls = join(dir, 'calls');
@@ -19,7 +19,9 @@ const runLiveTest = (opts: { listBefore: string | null; listAfter: string | null
 echo "$1 $2 $3" >> "${calls}"
 case "$2" in
   create) touch "${dir}/opened"; while [ $# -gt 0 ]; do [ "$1" = --title ] && printf %s "$2" > "${dir}/title"; shift; done; echo created;;
-  list) if [ -f "${dir}/opened" ]; then ${list(opts.listAfter)}; else ${list(opts.listBefore)}; fi;;
+  list) phase=before; [ -f "${dir}/opened" ] && phase=after
+    if [ "$phase" = "${opts.failListOnce ?? ''}" ] && [ ! -f "${dir}/failed" ]; then touch "${dir}/failed"; exit 1; fi
+    if [ -f "${dir}/opened" ]; then ${list(opts.listAfter)}; else ${list(opts.listBefore)}; fi;;
   close) [ "$3" = "${opts.closeFails ?? ''}" ] && exit 1;;
 esac
 exit 0
@@ -88,4 +90,16 @@ test('warns that cleanup is unresolved when both listings succeed but none match
   const r = runLiveTest({ listBefore: '[]', listAfter: `[${other(66)}]` });
   expect(r.calls).not.toContain('issue close');
   expect(r.output).toContain('An issue may still be open');
+});
+
+test('retries a transient baseline listing failure and still closes the issue it opened', () => {
+  const r = runLiveTest({ listBefore: '[]', listAfter: `[${issue(77)}]`, failListOnce: 'before' });
+  expect(r.calls).toContain('issue close 77');
+  expect(r.output).not.toContain('An issue may still be open');
+});
+
+test('retries a transient post-run listing failure and does not warn', () => {
+  const r = runLiveTest({ listBefore: '[]', listAfter: `[${issue(77)}]`, failListOnce: 'after' });
+  expect(r.calls).toContain('issue close 77');
+  expect(r.output).not.toContain('An issue may still be open');
 });

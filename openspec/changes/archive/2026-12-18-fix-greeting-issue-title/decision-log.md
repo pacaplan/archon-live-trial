@@ -147,3 +147,14 @@
 - If wrong: the live test still expects the title to contain `Ada`; a real `gh` that mangles names with a space would fail the live test.
 - Live re-verification: both live runs are used (`live-runs.md`), so CHECK-6 and CHECK-7 stay `not verified` after this test change. A human decides whether to allow another live run.
 - Not acted on: the top-level comment asking for a follow-up rename of `issueCreateArgs` to `createIssueArgs` is informational and outside the approved scope.
+
+## DECIDE-15: review round 2: retry the issue listing once before warning
+
+- Step: review round 2, answer on DECIDE-7 ("Retry the listing before warning").
+- Question: how should the live test treat a single transient failure of `gh issue list`?
+- Requirement: test-plan.md, "Acceptance limits": every test must close any issue it opens.
+- Decision: `openIssues()` in `src/live-issue.test.ts` now tries the listing twice, and returns null only when both attempts fail. The CLI and approved behavior are unchanged. Local fake-`gh` tests in `src/live-cleanup.test.ts` cover a transient baseline failure and a transient post-run failure, and persistent failures still warn (`evidence/review-round2-tests.log`: 25 pass, 0 fail).
+- Alternatives: more retries or a delay; keep the warning on the first failure.
+- Rationale: matches the reviewer's choice, small and local.
+- If wrong: two quick failures in a row still warn, and a retry adds one `gh` call to a failing run.
+- Live re-verification: the reviewer did not authorize a live run, so CHECK-6 and CHECK-7 stay `not verified`.

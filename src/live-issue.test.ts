@@ -7,15 +7,18 @@ const REPO = 'pacaplan/archon-live-trial';
 const NAME = `Ada ${randomUUID().slice(0, 8)}`;
 const TITLE = `Greeting issue for ${NAME}`;
 
-// null when the listing fails, so a failed baseline is never mistaken for "no open issues".
+// null when the listing fails twice, so a failed baseline is never mistaken for "no open issues". One retry absorbs a transient failure.
 const openIssues = (): { number: number; title: string }[] | null => {
-  const listed = spawnSync('gh', ['issue', 'list', '--repo', REPO, '--state', 'open', '--limit', '1000', '--json', 'number,title'], { encoding: 'utf8' });
-  if (listed.status !== 0) return null;
-  try {
-    return JSON.parse(listed.stdout);
-  } catch {
-    return null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const listed = spawnSync('gh', ['issue', 'list', '--repo', REPO, '--state', 'open', '--limit', '1000', '--json', 'number,title'], { encoding: 'utf8' });
+    if (listed.status !== 0) continue;
+    try {
+      return JSON.parse(listed.stdout);
+    } catch {
+      continue;
+    }
   }
+  return null;
 };
 
 const close = (number: string) => {
