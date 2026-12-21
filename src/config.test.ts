@@ -33,9 +33,13 @@ test.each(['{}', '{"greeting":42}', 'null'])('ignores config without a string gr
   expect(readGreeting(dir)).toBeUndefined();
 });
 
-test('propagates invalid JSON', () => {
+test('reports the config path and parser cause for invalid JSON', () => {
   writeFileSync(configPath, '{');
   expect(() => readGreeting(dir)).toThrow(SyntaxError);
+  expect(() => readGreeting(dir)).toThrow(expect.objectContaining({
+    message: expect.stringContaining(`Invalid JSON in ${configPath}:`),
+    cause: expect.any(SyntaxError),
+  }));
 });
 
 test('propagates a file read failure other than ENOENT', () => {
