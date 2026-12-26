@@ -23,10 +23,20 @@ test.each(['{}', '{"greeting":42}', 'null'])(
   },
 );
 
-test('surfaces invalid JSON', () => {
-  writeFileSync(join(dir, 'greet.json'), '{');
+test('names the config file and preserves the cause for invalid JSON', () => {
+  const path = join(dir, 'greet.json');
+  writeFileSync(path, '{');
 
-  expect(() => readGreeting(dir)).toThrow(SyntaxError);
+  expect.assertions(2);
+  try {
+    readGreeting(dir);
+  } catch (error) {
+    expect(error).toBeInstanceOf(SyntaxError);
+    expect(error).toMatchObject({
+      message: `Invalid JSON in ${path}`,
+      cause: expect.any(SyntaxError),
+    });
+  }
 });
 
 test('surfaces read failures other than a missing file', () => {
