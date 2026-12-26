@@ -26,6 +26,11 @@ test('returns undefined without a string greeting', () => {
   }
 });
 
-test('throws on invalid JSON', () => {
+test('reads a greet.json saved with a byte-order mark', () => {
+  expect(read('\uFEFF{"greeting": "Hi"}')).toBe('Hi');
+});
+
+test('throws on invalid JSON, naming the file', () => {
   expect(() => read('{')).toThrow(SyntaxError);
+  expect(() => read('{')).toThrow(`invalid JSON in ${join(dir, 'greet.json')}`);
 });
