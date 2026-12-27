@@ -10,7 +10,7 @@ export function readGreeting(dir: string): string | undefined {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       return undefined;
     }
-    throw error;
+    throw new Error(`Cannot read ${path}`, { cause: error });
   }
 
   let config: unknown;
