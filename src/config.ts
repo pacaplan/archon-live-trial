@@ -7,10 +7,14 @@ export function readGreeting(dir: string): string | undefined {
   try {
     contents = readFileSync(path, 'utf8');
   } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+    const code = error instanceof Error && 'code' in error && typeof error.code === 'string'
+      ? error.code
+      : undefined;
+    if (code === 'ENOENT') {
       return undefined;
     }
-    throw new Error(`Cannot read ${path}`, { cause: error });
+    const reason = code ? ` (${code})` : '';
+    throw new Error(`Cannot read ${path}${reason}`, { cause: error });
   }
 
   let config: unknown;

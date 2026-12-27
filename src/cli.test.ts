@@ -50,5 +50,5 @@ test('INT-001 reports unreadable greet.json on one line', () => {
 
   expect(result.exitCode).toBe(1);
   expect(result.stdout.toString()).toBe('');
-  expect(result.stderr.toString()).toBe(`Cannot read ${path}\n`);
+  expect(result.stderr.toString()).toBe(`Cannot read ${path} (EISDIR)\n`);
 });
