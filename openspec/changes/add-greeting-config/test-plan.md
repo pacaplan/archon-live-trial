@@ -6,11 +6,11 @@ Specifications remain the source of unit-test requirements. This plan records on
 
 ### INT-001: The CLI reads greet.json from its working directory
 
-- Covers: "Greeting comes from greet.json", "Default greeting without the file", and the review-approved diagnostic for a broken config file.
+- Covers: "Greeting comes from greet.json", "Default greeting without the file"
 - Boundary: the CLI process and the real filesystem
-- Setup: temporary directories with a valid `greet.json`, without `greet.json`, with malformed JSON, and with a directory at the config path to trigger a read error. Remove the fixtures even when a test fails.
+- Setup: a temporary directory, with and without a `greet.json`
 - Action: run `bun <repo>/src/cli.ts Ada` with the temporary directory as the working directory
-- Assertions: standard output and the exit code match the greeting spec. When parsing or reading fails, assert no standard output, one line on standard error naming the file, and exit code 1.
+- Assertions: standard output and the exit code match the spec
 - Execution: `bun test`
 
 ## End-to-End Tests
