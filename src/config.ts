@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export function readGreeting(dir: string): string | undefined {
   const path = join(dir, 'greet.json');
-  let contents: string;
+  let fd: number;
   try {
-    contents = readFileSync(path, 'utf8');
+    fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK);
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       return undefined;
@@ -13,7 +13,22 @@ export function readGreeting(dir: string): string | undefined {
     throw error;
   }
 
-  const config: unknown = JSON.parse(contents);
+  let contents: string;
+  try {
+    if (!fstatSync(fd).isFile()) {
+      throw new TypeError(`${path} must resolve to a regular file`);
+    }
+    contents = readFileSync(fd, 'utf8');
+  } finally {
+    closeSync(fd);
+  }
+
+  let config: unknown;
+  try {
+    config = JSON.parse(contents);
+  } catch (error) {
+    throw new SyntaxError(`Invalid JSON in ${path}`, { cause: error });
+  }
   if (config && typeof config === 'object' && 'greeting' in config && typeof config.greeting === 'string') {
     return config.greeting;
   }
