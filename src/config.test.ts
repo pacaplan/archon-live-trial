@@ -36,3 +36,7 @@ test('throws when greet.json cannot be read', () => {
   mkdirSync(join(dir, 'greet.json'));
   expect(() => readGreeting(dir)).toThrow('EISDIR');
 });
+
+test('reads a greet.json saved with a byte order mark', () => {
+  expect(readGreeting(dirWith('\uFEFF{"greeting": "Hi"}'))).toBe('Hi');
+});

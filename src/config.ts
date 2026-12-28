@@ -9,6 +9,6 @@ export function readGreeting(dir: string): string | undefined {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
     throw error;
   }
-  const greeting: unknown = JSON.parse(text)?.greeting;
+  const greeting: unknown = JSON.parse(text.replace(/^\uFEFF/, ''))?.greeting;
   return typeof greeting === 'string' ? greeting : undefined;
 }
