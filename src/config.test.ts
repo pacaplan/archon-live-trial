@@ -31,7 +31,12 @@ test.each(['{}', 'null', '{"greeting": 5}', '{"greeting": null}'])(
   },
 );
 
-test('throws on invalid JSON', () => {
+test('names the file when the JSON is invalid', () => {
   writeFileSync(join(dir, 'greet.json'), '{');
-  expect(() => readGreeting(dir)).toThrow();
+  expect(() => readGreeting(dir)).toThrow(`Invalid JSON in ${join(dir, 'greet.json')}`);
+});
+
+test('reads a greet.json that starts with a byte-order mark', () => {
+  writeFileSync(join(dir, 'greet.json'), '\uFEFF{"greeting": "Hi"}');
+  expect(readGreeting(dir)).toBe('Hi');
 });
