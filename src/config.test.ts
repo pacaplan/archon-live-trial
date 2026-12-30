@@ -28,7 +28,13 @@ test.each(['{}', '{"greeting": 5}', 'null'])('returns undefined without a string
   expect(readGreeting(dir)).toBeUndefined();
 });
 
-test('throws on invalid JSON', () => {
+test('reads a greet.json that starts with a UTF-8 byte order mark', () => {
+  writeConfig('\uFEFF{"greeting": "Hi"}');
+  expect(readGreeting(dir)).toBe('Hi');
+});
+
+test('throws on invalid JSON, naming the file', () => {
   writeConfig('{');
   expect(() => readGreeting(dir)).toThrow(SyntaxError);
+  expect(() => readGreeting(dir)).toThrow(`invalid JSON in ${join(dir, 'greet.json')}: `);
 });
