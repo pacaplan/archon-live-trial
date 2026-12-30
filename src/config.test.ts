@@ -1,0 +1,34 @@
+import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { readGreeting } from './config.ts';
+
+let dir: string;
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'greet-config-'));
+});
+afterEach(() => {
+  rmSync(dir, { recursive: true, force: true });
+});
+
+const writeConfig = (text: string) => writeFileSync(join(dir, 'greet.json'), text);
+
+test('returns the greeting field of greet.json', () => {
+  writeConfig('{"greeting": "Hi"}');
+  expect(readGreeting(dir)).toBe('Hi');
+});
+
+test('returns undefined without greet.json', () => {
+  expect(readGreeting(dir)).toBeUndefined();
+});
+
+test.each(['{}', '{"greeting": 5}', 'null'])('returns undefined without a string greeting: %s', (text) => {
+  writeConfig(text);
+  expect(readGreeting(dir)).toBeUndefined();
+});
+
+test('throws on invalid JSON', () => {
+  writeConfig('{');
+  expect(() => readGreeting(dir)).toThrow(SyntaxError);
+});
