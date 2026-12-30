@@ -12,7 +12,7 @@ export function readGreeting(dir: string): string | undefined {
     throw error;
   }
 
-  const config: { greeting?: unknown } | null = JSON.parse(contents);
+  const config: { greeting?: unknown } | null = JSON.parse(contents.replace(/^\uFEFF/, ''));
   if (typeof config?.greeting !== 'string') {
     throw new Error('greet.json must contain a string greeting field');
   }
