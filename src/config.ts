@@ -3,15 +3,19 @@ import { join } from 'node:path';
 
 export function readGreeting(dir: string): string | undefined {
   const path = join(dir, 'greet.json');
+  const flags = constants.O_RDONLY | constants.O_NONBLOCK;
   let fd: number;
   try {
-    fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK);
+    fd = openSync(path, flags);
   } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT' &&
-        lstatSync(path, { throwIfNoEntry: false }) === undefined) {
+    if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
+      throw error;
+    }
+    const entry = lstatSync(path, { throwIfNoEntry: false });
+    if (!entry?.isSymbolicLink()) {
       return undefined;
     }
-    throw error;
+    fd = openSync(path, flags);
   }
 
   let contents: string;
