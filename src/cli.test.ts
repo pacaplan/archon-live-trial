@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -24,7 +24,7 @@ test('INT-001: prints Hello without greet.json', () => {
 
 // Runs the CLI in its own process so that a blocking read is killed instead of hanging the suite.
 test('exits with an error naming the file when greet.json is a FIFO', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'greet-cli-'));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'greet-cli-')));
   try {
     const path = join(dir, 'greet.json');
     expect(Bun.spawnSync(['mkfifo', path]).exitCode).toBe(0);
