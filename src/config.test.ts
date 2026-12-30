@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readGreeting } from './config.ts';
@@ -37,4 +37,9 @@ test('throws on invalid JSON, naming the file', () => {
   writeConfig('{');
   expect(() => readGreeting(dir)).toThrow(SyntaxError);
   expect(() => readGreeting(dir)).toThrow(`invalid JSON in ${join(dir, 'greet.json')}: `);
+});
+
+test('throws when greet.json is a directory, naming the file', () => {
+  mkdirSync(join(dir, 'greet.json'));
+  expect(() => readGreeting(dir)).toThrow(`cannot read ${join(dir, 'greet.json')}: not a regular file`);
 });

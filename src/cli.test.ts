@@ -21,3 +21,20 @@ test('INT-001: prints the greeting from greet.json in the working directory', ()
 test('INT-001: prints Hello without greet.json', () => {
   expect(runIn()).toEqual({ exitCode: 0, stdout: 'Hello, Ada!\n' });
 });
+
+// Runs the CLI in its own process so that a blocking read is killed instead of hanging the suite.
+test('exits with an error naming the file when greet.json is a FIFO', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'greet-cli-'));
+  try {
+    const path = join(dir, 'greet.json');
+    expect(Bun.spawnSync(['mkfifo', path]).exitCode).toBe(0);
+    const result = Bun.spawnSync([process.execPath, join(import.meta.dir, 'cli.ts'), 'Ada'], {
+      cwd: dir,
+      timeout: 3000,
+    });
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr.toString()).toContain(`cannot read ${path}: not a regular file`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
